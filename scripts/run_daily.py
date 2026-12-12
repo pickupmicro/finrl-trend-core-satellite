@@ -94,14 +94,16 @@ def main(dry_run: bool):
     action = "hold"
     if changed or drift > DRIFT_BAND:
         action = "dry_run" if dry_run else "rebalance"
-        out = with_retry(lambda: am.execute_portfolio_rebalance(target, dry_run=dry_run, market_closed_action="skip"))
+        out = with_retry(lambda: am.execute_portfolio_rebalance(target, dry_run=dry_run, market_closed_action="queue"))
         for side in ("sell_orders", "buy_orders", "orders"):
             for o in (out or {}).get(side, []) or []:
                 o = o if isinstance(o, dict) else getattr(o, "__dict__", {"order": str(o)})
                 append_csv(LOG_DIR / "trades.csv", {
                     "time_utc": now, "mode": action, "symbol": o.get("symbol"), "side": o.get("side"),
                     "qty": o.get("quantity", o.get("qty")), "status": o.get("status"), "order_id": o.get("order_id", o.get("id"))})
-        if not dry_run:
+        placed = int((out or {}).get("orders_placed", 0) or 0)
+        log.info("market_open=%s orders_placed=%d", (out or {}).get("market_open"), placed)
+        if not dry_run and placed > 0:
             last_target_file.write_text(json.dumps(target, indent=1))
 
     append_csv(LOG_DIR / "decisions.csv", {
