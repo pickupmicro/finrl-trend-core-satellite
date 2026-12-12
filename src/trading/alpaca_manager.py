@@ -403,7 +403,7 @@ class AlpacaManager:
             target_weights: Dictionary of symbol -> target weight
             account_name: Account name (uses current if None)
             dry_run: If True, do not place orders; only return planned orders
-            market_closed_action: Behavior when market is closed: 'skip' (default) or 'opg'
+            market_closed_action: Behavior when market is closed: 'skip' (default), 'opg', or 'queue' (DAY orders queued for next open)
 
         Returns:
             Rebalance execution results
@@ -413,10 +413,12 @@ class AlpacaManager:
         # Detect market status and decide order TIF
         is_open = self._is_market_open()
         use_opg = (not is_open) and (market_closed_action == 'opg')
+        # 'queue': market closed -> submit DAY market orders; Alpaca queues them for the next open.
+        use_queue = (not is_open) and (market_closed_action == 'queue')
         default_tif = 'opg' if use_opg else 'day'
 
         # Only cancel open orders when we intend to place new ones
-        will_place_orders = (not dry_run) and (is_open or use_opg)
+        will_place_orders = (not dry_run) and (is_open or use_opg or use_queue)
         if will_place_orders:
             try:
                 self.cancel_all_orders(account_name)
@@ -437,7 +439,7 @@ class AlpacaManager:
             market_value = float(position['market_value'])
             current_weights[symbol] = (market_value / portfolio_value) if portfolio_value > 0 else 0.0
 
-        # FilterÓë¹æ·¶»¯: ½ö±£Áô¿É½»Ò×±êµÄ£»¸ºÈ¨ÖØÊÓÎª0£»±ØÒªÊ±¹éÒ»»¯µ½<=1
+        # Filterä¸è§„èŒƒåŒ–: ä»…ä¿ç•™å¯äº¤æ˜“æ ‡çš„ï¼›è´Ÿæƒé‡è§†ä¸º0ï¼›å¿…è¦æ—¶å½’ä¸€åŒ–åˆ°<=1
         filtered_targets: Dict[str, float] = {}
         raw_targets = target_weights or {}
         for s, w in raw_targets.items():
@@ -457,11 +459,11 @@ class AlpacaManager:
         sum_w = sum(filtered_targets.values())
         used_target_weights: Dict[str, float]
         if sum_w > 1.0001:
-            # ÈôÈ¨ÖØºÍ>1£¬°´×ÜºÍ½øĞĞËõ·Å¹éÒ»»¯
+            # è‹¥æƒé‡å’Œ>1ï¼ŒæŒ‰æ€»å’Œè¿›è¡Œç¼©æ”¾å½’ä¸€åŒ–
             used_target_weights = {s: (w / sum_w) for s, w in filtered_targets.items()}
             self.logger.info(f"Target weights sum {sum_w:.6f} > 1; normalized to 1.0 proportionally")
         else:
-            # ºÍ<=1Ôò±£Áô£¬ÔÊĞíÊ£ÓàÏÖ½ğ
+            # å’Œ<=1åˆ™ä¿ç•™ï¼Œå…è®¸å‰©ä½™ç°é‡‘
             used_target_weights = dict(filtered_targets)
 
         all_symbols = set(current_weights.keys()) | set(used_target_weights.keys())
