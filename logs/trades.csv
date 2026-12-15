@@ -14,3 +14,7 @@ time_utc,mode,symbol,side,qty,status,order_id
 2026-11-24T15:48:21+00:00,rebalance,SPY,buy,0.338826014,pending_new,79600d15-872e-4e47-a7ff-5b0762e26361
 2026-12-01T16:37:58+00:00,rebalance,BIL,sell,392.370935667,pending_new,9fe77c53-b84f-4759-a4f5-02c3cf519fcd
 2026-12-01T16:37:58+00:00,rebalance,SPY,buy,48.612776924,pending_new,3486fc9d-d721-4d97-bd1e-61e4c7545289
+2026-12-15T11:43:48+00:00,rebalance,SPY,sell,46.172718817,pending_new,35c0ccba-2541-4221-9d0a-c4ec407dc723
+2026-12-15T11:43:48+00:00,rebalance,IEF,buy,190.812096032,pending_new,5ea41f70-1fa7-478f-bbef-790388b5d5c6
+2026-12-15T11:43:48+00:00,rebalance,BIL,buy,54.752398208,pending_new,4f73ee4f-e790-43c3-880d-bef2817b8deb
+2026-12-15T11:43:48+00:00,rebalance,TLT,buy,118.696070251,pending_new,5b331046-bd36-47b2-aea8-ff712ebe8b58
