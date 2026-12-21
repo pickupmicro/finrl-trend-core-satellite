@@ -5,6 +5,7 @@ A deliberately simple, robust multi-asset trend strategy built on the
 (weight-centric `BaseStrategy.generate_weights()` + `AlpacaManager` execution), trading an Alpaca Paper account
 fully automatically through GitHub Actions. No manual intervention during the live period.
 
+- **Challenge submission (live results, trade log, equity curve): [SUBMISSION.md](SUBMISSION.md)**
 - Strategy & research: [STRATEGY.md](STRATEGY.md)
 - Strategy code: [`src/strategies/trend_core_satellite.py`](src/strategies/trend_core_satellite.py)
 - Live runner: [`scripts/run_daily.py`](scripts/run_daily.py) · Schedule: [`.github/workflows/trade.yml`](.github/workflows/trade.yml)
