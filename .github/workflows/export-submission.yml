@@ -1,0 +1,24 @@
+name: export-submission-data
+# Read-only export of the Alpaca Paper record (equity history, orders, fills, SPY bars).
+# Manual trigger only. Places no orders and does not run the strategy.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    env:
+      APCA_API_KEY: ${{ secrets.APCA_API_KEY }}
+      APCA_API_SECRET: ${{ secrets.APCA_API_SECRET }}
+      APCA_BASE_URL: https://paper-api.alpaca.markets
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests==2.34.2
+      - run: python submission/export_alpaca.py --out submission/raw
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alpaca-export
+          path: submission/raw
